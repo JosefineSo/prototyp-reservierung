@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HTW-Projekträume reservieren</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="HTW Projekträume – Startseite">HTW Projekträume</a>
+      <span class="prototype-label">Demo-Prototyp</span>
+    </header>
+
+    <main class="page">
+      <div class="intro">
+        <p class="eyebrow">Raum finden. Gemeinsam arbeiten.</p>
+        <h1>Räume finden und buchen</h1>
+        <p class="intro-copy">Finde einen passenden Raum, prüfe seine Belegung und verwalte deine Demo-Reservierungen.</p>
+      </div>
+
+      <div class="demo-notice" role="note">
+        <strong>Nur eine Simulation:</strong> Raumbezeichnungen stammen aus dem HTW-LSF. Kapazitäten und Belegungen sind Annahmen bzw. Demodaten. Es werden keine echten HTW-Räume reserviert oder storniert.
+      </div>
+
+      <nav class="primary-nav" aria-label="Hauptnavigation">
+        <button class="nav-button is-current" type="button" data-view="search" aria-current="page">Räume suchen</button>
+        <button class="nav-button" type="button" data-view="calendar">Raumkalender</button>
+        <button class="nav-button" type="button" data-view="reservations">Meine Reservierungen</button>
+      </nav>
+
+      <section id="search-view" class="view" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="search-title" tabindex="-1">Wann möchtet ihr arbeiten?</h2>
+            <p>Die angezeigte Kapazität ist eine unverbindliche Demo-Annahme.</p>
+          </div>
+        </div>
+
+        <div id="search-stage">
+          <form id="search-form" class="search-form">
+            <label>
+              Datum
+              <input id="date" name="date" type="date" required>
+            </label>
+            <label>
+              Beginn
+              <input id="start-time" name="startTime" type="time" value="10:00" required>
+            </label>
+            <label>
+              Ende
+              <input id="end-time" name="endTime" type="time" value="12:00" required>
+            </label>
+            <label>
+              Personen
+              <input id="group-size" name="groupSize" type="number" min="1" value="4" required>
+            </label>
+            <button class="button button-primary search-button" type="submit">Freie Demo-Räume suchen</button>
+          </form>
+
+          <p id="search-error" class="message message-error" role="alert" hidden></p>
+
+          <section id="results-section" class="results-section" aria-labelledby="results-title" hidden>
+            <div class="results-heading">
+              <div>
+                <h2 id="results-title" tabindex="-1">Passende Räume</h2>
+                <p id="results-summary"></p>
+              </div>
+            </div>
+            <div id="room-results" class="room-list" aria-live="polite"></div>
+            <p id="empty-results" class="empty-state" hidden>Für diese Angaben wurde in den Demodaten kein freier Raum gefunden. Probiere einen anderen Zeitraum oder eine kleinere Gruppe.</p>
+          </section>
+        </div>
+
+        <section id="review-stage" aria-labelledby="review-title" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Demo-Reservierung</p>
+              <h2 id="review-title" tabindex="-1">Angaben prüfen</h2>
+              <p>Diese Reservierung wird nur im aktuellen Browser-Tab vorgemerkt.</p>
+            </div>
+          </div>
+          <div id="review-details" class="detail-card"></div>
+          <p id="review-error" class="message message-error" role="alert" hidden></p>
+          <div class="button-row">
+            <button id="back-to-results" class="button button-secondary" type="button">Zurück zur Suche</button>
+            <button id="confirm-reservation" class="button button-primary" type="button">Demo-Reservierung bestätigen</button>
+          </div>
+        </section>
+
+        <section id="done-stage" aria-labelledby="done-title" hidden>
+          <div class="confirmation-mark" aria-hidden="true">✓</div>
+          <p class="eyebrow">Demo abgeschlossen</p>
+          <h2 id="done-title" tabindex="-1">Die Demo-Reservierung ist vorgemerkt</h2>
+          <p class="confirmation-copy">Du findest sie unter „Meine Reservierungen“. Die Daten gehen beim Schließen oder Neuladen der Seite verloren.</p>
+          <div id="confirmation-details" class="detail-card"></div>
+          <button id="new-search" class="button button-primary" type="button">Weitere Räume suchen</button>
+        </section>
+      </section>
+
+      <section id="calendar-view" class="view" aria-labelledby="calendar-title" hidden>
+        <div class="section-heading">
+          <div>
+            <h2 id="calendar-title" tabindex="-1">Belegung im Raumkalender</h2>
+            <p>Wähle Raum, Dauer und Gruppengröße. Klicke anschließend auf einen freien Stundenbeginn, um eine Demo-Buchung vorzubereiten.</p>
+          </div>
+        </div>
+        <div class="calendar-controls">
+          <label class="calendar-field" for="calendar-room">
+            HTW-Raum
+            <select id="calendar-room"></select>
+          </label>
+          <label class="calendar-field" for="calendar-duration">
+            Dauer
+            <select id="calendar-duration">
+              <option value="1">1 Stunde</option>
+              <option value="2" selected>2 Stunden</option>
+              <option value="3">3 Stunden</option>
+            </select>
+          </label>
+          <label class="calendar-field" for="calendar-group-size">
+            Personen
+            <input id="calendar-group-size" type="number" min="1" value="4">
+          </label>
+          <a id="lsf-link" class="text-link" href="#" target="_blank" rel="noopener noreferrer">Original-Belegungsplan im HTW-LSF öffnen</a>
+        </div>
+        <div class="calendar-toolbar">
+          <button id="previous-week" class="button button-secondary" type="button">← Vorherige Woche</button>
+          <h3 id="calendar-week-label" aria-live="polite"></h3>
+          <button id="next-week" class="button button-secondary" type="button">Nächste Woche →</button>
+        </div>
+        <div class="calendar-scroll">
+          <table id="calendar-grid" class="calendar-grid"></table>
+        </div>
+        <div class="calendar-legend" aria-label="Legende">
+          <span><i class="legend-swatch legend-class"></i> Lehrveranstaltung (Demo)</span>
+          <span><i class="legend-swatch legend-reservation"></i> Demo-Reservierung</span>
+          <span><i class="legend-swatch legend-free"></i> Frei laut Demodaten</span>
+        </div>
+      </section>
+
+      <section id="reservations-view" class="view" aria-labelledby="reservations-title" hidden>
+        <div class="section-heading">
+          <div>
+            <h2 id="reservations-title" tabindex="-1">Meine Demo-Reservierungen</h2>
+            <p>Du kannst aktive Demo-Reservierungen stornieren. Die Änderung gilt nur in dieser Sitzung.</p>
+          </div>
+        </div>
+        <p id="reservations-message" class="message message-success" role="status" hidden></p>
+        <div id="reservation-list" class="room-list" aria-live="polite"></div>
+        <p id="no-reservations" class="empty-state" hidden>Es gibt gerade keine Demo-Reservierungen. Suche einen freien Raum, um eine anzulegen.</p>
+      </section>
+
+      <footer class="page-footer">
+        <p>Raumnamen: <a href="https://lsf.htw-berlin.de/qisserver/rds?state=wplan&amp;act=Raum&amp;pool=Raum&amp;show=plan&amp;P.subc=plan" target="_blank" rel="noopener noreferrer">HTW-LSF-Raumübersicht</a>. Demo-Daten sind nicht verbindlich.</p>
+      </footer>
+    </main>
+  </body>
+</html>
